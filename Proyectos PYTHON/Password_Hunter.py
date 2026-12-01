@@ -1,4 +1,5 @@
 import tkinter as tk
+from tkinter import messagebox
 import random 
 from abc import ABC, abstractmethod
 
@@ -24,6 +25,8 @@ class Inicio():
         self.boton_puntajes = tk.Button(self.frame_menu, text="Puntajes", font=("Felix titling", 10), height=2, width=15)
         self.boton_puntajes.place(relx=0, rely=1, anchor="sw")
 
+        self.rondas = 0
+
         self.ventana_inicio.mainloop()
 
     def interfaz_juego(self):
@@ -33,8 +36,26 @@ class Inicio():
         self.frame_juego = tk.Frame(self.ventana_inicio, bg="#0199FF")
         self.frame_juego.pack(fill="both", expand=True)
 
-        self.boton_regresar = tk.Button(self.frame_juego, text="←", font=("Times new roman", 20), command=self.volver_inicio, bg="#5D5E58")
-        self.boton_regresar.pack(side="top", anchor="se", padx=10, pady=10)
+        self.boton_regresar = tk.Button(self.frame_juego, text="←", font=("Times new roman", 20), command=self.volver_inicio, bg="#8A8B83")
+        self.boton_regresar.pack(side="bottom", anchor="sw", padx=10, pady=10)
+
+        self.texto = tk.Label(self.frame_juego, text="Longitud de la contraseña", font=("Calisto MT", 15))
+        self.texto.place(relx=0.5, rely=0.15, anchor="center")
+        self.longitud_contraseña = tk.Entry(self.frame_juego, width=20, font=20, justify="center")
+        self.longitud_contraseña.place(relx=0.5, rely=0.2, anchor="center", height=25)
+
+        self.boton_validar = tk.Button(self.frame_juego, text="Aceptar", command=self.iniciar_juego, font=("Arial", 12))
+        self.boton_validar.place(relx=0.5, rely=0.26, anchor="center", height=30, width=100)
+
+        self.rondas_jugadas = tk.Label(self.frame_juego, text=f"Rondas: {self.rondas}")
+        self.rondas_jugadas.place(relx=0, rely=0, anchor="nw")
+
+    def iniciar_juego(self):
+        try:
+            self.juego = Juego_cazador(self.longitud_contraseña.get())
+        except ValueError as error:
+            messagebox.showerror("Longitud no válida", str(error))
+        self.rondas += 1
 
     def volver_inicio(self):
         self.frame_juego.destroy()
@@ -42,15 +63,23 @@ class Inicio():
         self.frame_menu.pack(fill="both", expand=True)
         self.ventana_inicio.title("Menú principal")
 
+
 class Juego_cazador:
-    pass
+    def __init__(self, longitud):
+        try:
+            self.longitud = int(longitud)
+        except ValueError as error:
+            raise ValueError("Ingresa una longitud entera.") from error
+
+        if self.longitud < 8:
+            raise ValueError("La longitud debe ser almenos de ocho.")
 
 class Contraseñas:
     pass
 
 class Cofre(ABC):
     @abstractmethod
-    def tipo():
+    def tipo(self):
         pass
 
     @abstractmethod
@@ -58,9 +87,8 @@ class Cofre(ABC):
         pass
 
     @abstractmethod
-    def abrir():
+    def abrir(self):
         pass
 
 if __name__ == "__main__":
     Inicio()
-    
